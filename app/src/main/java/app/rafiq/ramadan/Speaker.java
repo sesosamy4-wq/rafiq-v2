@@ -12,7 +12,23 @@ final class Speaker {
     private static TextToSpeech tts;
 
     static void say(Context ctx, String raw) {
-        final Context c = ctx.getApplicationContext();
+        final Context app = ctx.getApplicationContext();
+        final String r = raw;
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+            try { run(app, r); } catch (Throwable e) { fallback(app); }
+        });
+    }
+
+    private static void fallback(Context c) {
+        try {
+            android.media.Ringtone rt = android.media.RingtoneManager.getRingtone(c,
+                    android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION));
+            if (rt != null) rt.play();
+        } catch (Throwable ignored) { }
+    }
+
+    private static void run(Context ctx, String raw) {
+        final Context c = ctx;
         int cut = raw.indexOf(" (");
         final String text = (cut > 0 ? raw.substring(0, cut) : raw).replace("ﷺ", "صلى الله عليه وسلم");
         if (text.length() > 140) return;
@@ -23,9 +39,9 @@ final class Speaker {
         final TextToSpeech[] box = new TextToSpeech[1];
         box[0] = new TextToSpeech(c, status -> {
             TextToSpeech t = box[0];
-            if (status != TextToSpeech.SUCCESS || t == null) { release(t, wl); return; }
+            if (status != TextToSpeech.SUCCESS || t == null) { fallback(c); release(t, wl); return; }
             int r = t.setLanguage(en ? Locale.ENGLISH : new Locale("ar"));
-            if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) { release(t, wl); return; }
+            if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) { fallback(c); release(t, wl); return; }
             t.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
             t.setSpeechRate(0.9f);
