@@ -6,8 +6,8 @@ android {
         applicationId "app.rafiq.ramadan"
         minSdk 26
         targetSdk 36
-        versionCode 11   // زوّد الرقم ده مع كل تحديث
-        versionName "2.0"
+        versionCode 13   // زوّد الرقم ده مع كل تحديث
+        versionName "2.2"
     }
     signingConfigs { debug { storeFile file("test.keystore"); storePassword "android"; keyAlias "test"; keyPassword "android" } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

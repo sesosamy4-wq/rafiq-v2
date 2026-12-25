@@ -111,6 +111,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void test(String sound) { Adhan.test(MainActivity.this, "هذا تنبيه تجريبي من رفيق رمضان", sound); }
         @JavascriptInterface public void test2(String sound, String text) { Adhan.test(MainActivity.this, text, sound); }
+        @JavascriptInterface public void speak(String text) { Speaker.say(MainActivity.this, text); }
         @JavascriptInterface public void preview(String sound) {
             int raw = Adhan.rawId(MainActivity.this, sound);
             if (raw == 0) return;

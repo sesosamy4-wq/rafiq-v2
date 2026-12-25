@@ -83,18 +83,16 @@ final class Adhan {
         boolean en = !title.contains("رفيق");
         String clock = new java.text.SimpleDateFormat("h:mm a", en ? java.util.Locale.ENGLISH : new java.util.Locale("ar", "EG")).format(new java.util.Date(when));
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        int raw = "def".equals(sound) ? 0 : rawId(c, sound);
-        String label = "نغمة الموبايل";
-        for (String[] s : SOUNDS) if (s[0].equals(sound)) label = s[1];
-        // a channel's sound is fixed once created, so each tone has its own channel
-        String id = raw != 0 ? "tone_" + sound : "tone_def";
-        Uri uri = raw != 0 ? Uri.parse("android.resource://" + c.getPackageName() + "/" + raw)
-                : RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-        NotificationChannel ch = new NotificationChannel(id, "تنبيهات رفيق رمضان - " + label, NotificationManager.IMPORTANCE_HIGH);
-        ch.setSound(uri, new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION)
+        boolean def = "def".equals(sound);
+        // "voice" and "silent" make no sound from the channel; "voice" is spoken by the phone's Arabic text-to-speech
+        String id = def ? "quiet_def" : "quiet_v2";
+        NotificationChannel ch = new NotificationChannel(id, def ? "تنبيهات رفيق رمضان - نغمة الموبايل" : "تنبيهات رفيق رمضان", NotificationManager.IMPORTANCE_HIGH);
+        if (def) ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION), new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+        else ch.setSound(null, null);
         ch.enableVibration(true);
         nm.createNotificationChannel(ch);
+        if ("voice".equals(sound)) Speaker.say(c, text);
         int nid = (int) (System.currentTimeMillis() % 100000000);
         Intent open = new Intent(c, MainActivity.class).putExtra("tab", tab).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
         PendingIntent pi = PendingIntent.getActivity(c, nid, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
